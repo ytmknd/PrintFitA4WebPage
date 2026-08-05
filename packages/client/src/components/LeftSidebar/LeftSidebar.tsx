@@ -319,10 +319,11 @@ export function LeftSidebar(): React.ReactElement {
             onChange={(e) => patchRendering('fixedElementHandling', e.target.value as RenderingSettings['fixedElementHandling'])}
             className={styles.select}
           >
-            <option value="convert-static">通常配置に変換する(推奨)</option>
+            <option value="convert-static">
+              通常配置に変換し、浮遊要素は非表示にする(推奨)
+            </option>
             <option value="hide-duplicates">現在位置に固定し重複表示を防ぐ</option>
             <option value="keep">そのまま維持する(重複表示の可能性あり)</option>
-            <option value="hide">非表示にする(広告バナー・フローティングボタンなど向け)</option>
           </select>
         </Field>
         <Field label="分割戦略" htmlFor="split-strategy">

@@ -43,7 +43,7 @@ export type JobStatus = z.infer<typeof JobStatusSchema>;
 export const WaitUntilSchema = z.enum(['load', 'domcontentloaded', 'networkidle']);
 export type WaitUntil = z.infer<typeof WaitUntilSchema>;
 
-export const FixedElementHandlingSchema = z.enum(['keep', 'convert-static', 'hide-duplicates', 'hide']);
+export const FixedElementHandlingSchema = z.enum(['keep', 'convert-static', 'hide-duplicates']);
 export type FixedElementHandling = z.infer<typeof FixedElementHandlingSchema>;
 
 export const OversizedElementHandlingSchema = z.enum(['shrink', 'split', 'warn']);

@@ -200,12 +200,12 @@ async function freezeDynamicContent(page: Page): Promise<void> {
 /**
  * 固定/sticky要素の扱いを設定に応じて変換する。
  * - keep: 何もしない
- * - convert-static: position:fixed/stickyをstaticへ変換し、通常配置化する
+ * - convert-static: ヘッダーなど本文の一部である固定要素はstaticへ変換して通常配置化し、
+ *   フローティングボタンや広告バナーなど印刷物として意味を持たない浮遊要素は非表示にする
  * - hide-duplicates: 現在の画面上の位置に固定した上でabsolute化し、分割後の全ページへの重複表示を防ぐ
- * - hide: フローティングボタンや広告バナーなど、印刷物として意味を持たない固定要素を非表示にする
  *
- * サイズが0x0(元々非表示)の要素は対象から除外する。強制的に位置や表示状態を変えると、
- * 本来閉じられているポップアップ等が意図せず出現してしまうため。
+ * 元々見えていない要素(サイズ0x0 / visibility:hidden / opacity:0)は対象から除外する。
+ * 強制的に位置や表示状態を変えると、本来閉じられているポップアップ等が意図せず出現してしまうため。
  */
 async function handleFixedElements(
   page: Page,
@@ -214,25 +214,57 @@ async function handleFixedElements(
   if (mode === 'keep') return 0;
 
   return page.evaluate((handlingMode) => {
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+    /**
+     * 通常配置へ変換すべき「本文の一部」ではなく、非表示にすべき「浮遊要素」かを判定する。
+     * sticky要素は通常フロー内に場所を持つ実コンテンツなので、常に変換側として扱う。
+     */
+    const isFloatingWidget = (position: string, rect: DOMRect): boolean => {
+      if (position === 'sticky') return false;
+      // 画面外へ退避している要素(閉じたドロワーやスライドインパネルなど)
+      if (
+        rect.right <= 0 ||
+        rect.bottom <= 0 ||
+        rect.left >= viewportWidth ||
+        rect.top >= viewportHeight
+      ) {
+        return true;
+      }
+      // 画面の一角を占めるだけの小さな要素(フローティングボタン・チャットウィジェットなど)
+      if (rect.width < viewportWidth * 0.4 && rect.height < viewportHeight * 0.4) return true;
+      // 画面下端に貼り付いた帯(広告バナー・Cookie同意バーなど)
+      if (rect.top > viewportHeight * 0.5 && rect.bottom >= viewportHeight * 0.9) return true;
+      return false;
+    };
+
     const all = Array.from(document.querySelectorAll<HTMLElement>('body *'));
     let count = 0;
     for (const el of all) {
       const cs = window.getComputedStyle(el);
       if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+      if (cs.visibility === 'hidden' || cs.opacity === '0') continue;
 
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
 
-      if (handlingMode === 'hide') {
-        el.style.setProperty('display', 'none', 'important');
-      } else if (handlingMode === 'convert-static') {
-        el.style.setProperty('position', 'static', 'important');
+      let applied: string;
+      if (handlingMode === 'convert-static') {
+        if (isFloatingWidget(cs.position, rect)) {
+          el.style.setProperty('display', 'none', 'important');
+          applied = 'hidden';
+        } else {
+          el.style.setProperty('position', 'static', 'important');
+          applied = 'static';
+        }
       } else {
         el.style.setProperty('position', 'absolute', 'important');
         el.style.setProperty('top', `${rect.top + window.scrollY}px`, 'important');
         el.style.setProperty('left', `${rect.left + window.scrollX}px`, 'important');
+        applied = 'absolute';
       }
-      el.dataset.printfitFixedHandled = handlingMode;
+      el.dataset.printfitFixedHandled = applied;
       count += 1;
     }
     return count;
