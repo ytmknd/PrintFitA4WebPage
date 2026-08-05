@@ -1,0 +1,174 @@
+.panel {
+  overflow-y: auto;
+  background: var(--pf-color-surface);
+  border-left: 1px solid var(--pf-color-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.historyBar {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--pf-color-border);
+}
+.historyBar button {
+  flex: 1;
+  font-size: 11px;
+  border: 1px solid var(--pf-color-border);
+  background: var(--pf-color-surface);
+  border-radius: var(--pf-radius);
+  padding: 6px 4px;
+}
+
+.tabList {
+  display: flex;
+  border-bottom: 1px solid var(--pf-color-border);
+}
+
+.tab,
+.tabActive {
+  flex: 1;
+  padding: 10px 6px;
+  font-size: 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  position: relative;
+}
+.tabActive {
+  border-bottom-color: var(--pf-color-primary);
+  font-weight: 700;
+  color: var(--pf-color-primary);
+}
+
+.tabBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--pf-color-danger);
+  color: #fff;
+  font-size: 10px;
+  margin-left: 4px;
+  padding: 0 4px;
+}
+
+.tabPanels {
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.muted {
+  color: var(--pf-color-text-muted);
+  font-size: 12px;
+}
+
+.originalFrame {
+  width: 100%;
+  height: 60vh;
+  border: 1px solid var(--pf-color-border);
+  border-radius: var(--pf-radius);
+  background: #fff;
+}
+
+.hiddenForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+.textInput {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--pf-color-border);
+  border-radius: var(--pf-radius);
+}
+
+.smallButton {
+  align-self: flex-start;
+  background: var(--pf-color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--pf-radius);
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.smallButtonGhost {
+  background: none;
+  border: 1px solid var(--pf-color-border);
+  border-radius: var(--pf-radius);
+  padding: 4px 8px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--pf-color-border);
+  border-radius: var(--pf-radius);
+  font-size: 12px;
+}
+
+.code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  background: var(--pf-color-bg);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.severity_info {
+  color: var(--pf-color-primary);
+  font-weight: 700;
+  font-size: 11px;
+}
+.severity_warning {
+  color: var(--pf-color-warning);
+  font-weight: 700;
+  font-size: 11px;
+}
+.severity_error {
+  color: var(--pf-color-danger);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.logList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.logItem {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--pf-color-border);
+  padding: 4px 0;
+}
+
+.logTime {
+  color: var(--pf-color-text-muted);
+  flex-shrink: 0;
+}

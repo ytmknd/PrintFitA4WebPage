@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>大きな画像サンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  img.big { width: 100%; max-width: 1600px; height: 1000px; display: block; image-rendering: pixelated; }
+  figure { margin: 24px 0; }
+</style>
+</head>
+<body>
+<h1>大きな画像のテストページ</h1>
+<p>
+  ネットワーク非依存にするため、1x1pxの極小画像をCSSで大きく引き伸ばして「大きいが低解像度な画像」を再現しています。
+  見たまま優先モードでは解像度不足の警告が出ることを想定しています。
+</p>
+<figure>
+  <img class="big" alt="大きく引き伸ばされた画像"
+    src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" />
+  <figcaption>図1: 引き伸ばされた画像</figcaption>
+</figure>
+<p>画像の前後で分割が行われないことも確認します。</p>
+</body>
+</html>

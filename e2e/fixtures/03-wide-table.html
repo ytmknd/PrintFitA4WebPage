@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>横長テーブルサンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  table { border-collapse: collapse; width: 2000px; }
+  th, td { border: 1px solid #ccc; padding: 8px 16px; white-space: nowrap; }
+  th { background: #eef4ff; }
+</style>
+</head>
+<body>
+<h1>横長テーブルのテストページ</h1>
+<p>列数が多く、通常のA4幅(印刷可能領域)を大きく超えるテーブルです。縮小・横向き・分割の判断が必要になります。</p>
+<table>
+  <thead><tr>
+    <script>for (let i = 1; i <= 20; i++) document.write(`<th>列${i}</th>`);</script>
+  </tr></thead>
+  <tbody>
+    <script>
+      for (let r = 1; r <= 10; r++) {
+        document.write('<tr>');
+        for (let c = 1; c <= 20; c++) document.write(`<td>行${r}列${c}のデータ</td>`);
+        document.write('</tr>');
+      }
+    </script>
+  </tbody>
+</table>
+</body>
+</html>

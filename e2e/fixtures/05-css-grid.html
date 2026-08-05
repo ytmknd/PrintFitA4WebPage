@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>CSS Gridサンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .cell { background: #eef4ff; border: 1px solid #c7d7f5; padding: 16px; border-radius: 6px; }
+  .cell.tall { grid-row: span 2; background: #fff6dd; }
+</style>
+</head>
+<body>
+<h1>CSS Gridレイアウトのテストページ</h1>
+<div class="grid">
+  <div class="cell tall">縦に2マス分結合したセル</div>
+  <div class="cell">セル2</div>
+  <div class="cell">セル3</div>
+  <div class="cell">セル4</div>
+  <div class="cell">セル5</div>
+  <div class="cell">セル6</div>
+  <div class="cell">セル7</div>
+  <div class="cell">セル8</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>@media printで崩れるページ</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  .content { background: #eef4ff; padding: 16px; }
+  .print-only-warning { display: none; }
+
+  /* 対象サイト独自の印刷スタイル: 本文を隠し、無関係な警告文だけを表示してしまう典型的な不具合を再現 */
+  @media print {
+    .content { display: none !important; }
+    .print-only-warning { display: block !important; color: red; font-size: 24px; }
+    body { background: #000 !important; }
+  }
+</style>
+</head>
+<body>
+<h1>@media printによって崩れるページ</h1>
+<div class="content">
+  <p>これは画面表示時に見えている本文です。PrintFit A4 WebPageでは、この画面表示状態(screen media)を基準に出力します。</p>
+  <p>対象サイト自身の@media printルールにより、素朴な「ブラウザ印刷」ではこの本文が消えてしまいます。</p>
+</div>
+<p class="print-only-warning">このテキストは本来@media print時のみ表示される、崩れたレイアウトの一部です。</p>
+</body>
+</html>

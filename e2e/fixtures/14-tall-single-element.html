@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>非常に高い単一要素サンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  .huge {
+    height: 4000px;
+    background: linear-gradient(180deg, #eef4ff, #1a56db);
+    border: 2px solid #1a56db;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 20px;
+    box-sizing: border-box;
+  }
+</style>
+</head>
+<body>
+<h1>非常に高い単一要素のテストページ</h1>
+<p>次の要素は印刷可能領域を大きく超える高さ(約4000px)を持ちます。縮小・複数ページ分割・警告のいずれかで扱われます。</p>
+<div class="huge">高さ4000pxの単一要素</div>
+<p>要素の後に続く本文です。</p>
+</body>
+</html>

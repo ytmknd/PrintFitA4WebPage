@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>固定ヘッダーサンプル</title>
+<style>
+  body { font-family: sans-serif; margin: 0; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: #1a56db; color: #fff;
+    display: flex; align-items: center; padding: 0 20px; z-index: 10; }
+  main { padding: 80px 24px 24px; }
+  section { margin-bottom: 400px; padding: 16px; background: #f4f5f7; }
+</style>
+</head>
+<body>
+<header>固定ヘッダー(常に画面上部に表示される想定)</header>
+<main>
+  <h1>固定ヘッダー付きページ</h1>
+  <section><h2>セクション1</h2><p>固定ヘッダーが複数ページに重複表示されないことを確認します。</p></section>
+  <section><h2>セクション2</h2><p>fixedElementHandling設定により、通常配置へ変換されます。</p></section>
+  <section><h2>セクション3</h2><p>十分な高さがあるため、複数ページに分割されます。</p></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--pf-color-surface);
+  border-bottom: 1px solid var(--pf-color-border);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.logoMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--pf-color-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--pf-color-text-muted);
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .subtitle {
+    display: inline;
+  }
+}
+
+.urlForm {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.urlInput {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--pf-color-border);
+  border-radius: var(--pf-radius);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.primaryButton {
+  background: var(--pf-color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--pf-radius);
+  padding: 8px 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.primaryButton:hover:not(:disabled) {
+  background: var(--pf-color-primary-hover);
+}
+
+.secondaryButton {
+  background: var(--pf-color-surface);
+  color: var(--pf-color-text);
+  border: 1px solid var(--pf-color-border);
+  border-radius: var(--pf-radius);
+  padding: 8px 12px;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.secondaryButton:hover:not(:disabled) {
+  background: var(--pf-color-bg);
+}
+.secondaryButton[aria-disabled='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+}

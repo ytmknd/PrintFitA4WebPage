@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>長文記事サンプル</title>
+<style>
+  body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 24px; line-height: 1.8; }
+  h1 { color: #1a56db; }
+  h2 { margin-top: 2em; border-bottom: 2px solid #eee; padding-bottom: 4px; }
+</style>
+</head>
+<body>
+<h1>長文記事のテストページ</h1>
+<p>これはPrintFit A4 WebPageのE2Eテスト用サンプルページです。長文記事を想定し、多数の見出しと段落で構成されています。</p>
+<script>
+  for (let i = 1; i <= 15; i++) {
+    document.write(`<h2>第${i}章</h2>`);
+    for (let j = 1; j <= 4; j++) {
+      document.write(`<p>第${i}章 段落${j}: これはページ分割アルゴリズムを検証するための長めの本文です。` +
+        '見出しの直前や段落の間で分割が行われ、要素の途中で分割されないことを確認します。'.repeat(2) + '</p>');
+    }
+  }
+</script>
+</body>
+</html>

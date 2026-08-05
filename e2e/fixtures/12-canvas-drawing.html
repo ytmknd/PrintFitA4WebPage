@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>canvasサンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  canvas { border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<h1>canvas描画のテストページ</h1>
+<canvas id="c" width="400" height="200"></canvas>
+<p>canvasはラスタライズされたピクセルであり、テキスト保持モードでは中身のテキストとして再現できません。</p>
+<script>
+  const ctx = document.getElementById('c').getContext('2d');
+  ctx.fillStyle = '#eef4ff';
+  ctx.fillRect(0, 0, 400, 200);
+  ctx.fillStyle = '#1a56db';
+  ctx.fillRect(20, 20, 120, 80);
+  ctx.fillStyle = '#1f2328';
+  ctx.font = '20px sans-serif';
+  ctx.fillText('Canvas描画テキスト', 20, 150);
+</script>
+</body>
+</html>

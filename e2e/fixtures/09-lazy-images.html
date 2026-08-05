@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>遅延読み込み画像サンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  .spacer { height: 900px; }
+  img { display: block; width: 200px; height: 150px; background: #ddd; }
+</style>
+</head>
+<body>
+<h1>遅延読み込み画像のテストページ</h1>
+<p>下にスクロールしないと読み込まれない<code>loading="lazy"</code>画像が複数あります。自動スクロール機能で読込みを促します。</p>
+<img loading="lazy" alt="lazy1"
+  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" />
+<div class="spacer"></div>
+<img loading="lazy" alt="lazy2"
+  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" />
+<div class="spacer"></div>
+<img loading="lazy" alt="lazy3"
+  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" />
+<div class="spacer"></div>
+<p>末尾のテキストです。</p>
+</body>
+</html>

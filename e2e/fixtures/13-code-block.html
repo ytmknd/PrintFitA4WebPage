@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>コードブロックサンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  pre { background: #1f2328; color: #e6edf3; padding: 16px; border-radius: 6px; overflow-x: auto;
+    font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>コードブロックのテストページ</h1>
+<p>コードブロックの途中で分割されないことを確認します。</p>
+<pre><code>function computeSplitPositions(contentHeightPx, printableHeightPx, blocks) {
+  // 見出し・段落・表・画像などの境界を優先して分割位置を探索する
+  if (contentHeightPx <= printableHeightPx) {
+    return [];
+  }
+  const candidates = findSplitCandidates(blocks, contentHeightPx);
+  // ...
+  return splits;
+}
+</code></pre>
+<p>コードブロックの後に続く本文です。</p>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>SVGサンプル</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; }
+  svg { border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<h1>SVGグラフィックのテストページ</h1>
+<svg width="400" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="150" height="80" fill="#1a56db" />
+  <circle cx="300" cy="100" r="60" fill="#f59e0b" />
+  <text x="20" y="150" font-size="20" fill="#1f2328">インラインSVGのテキスト</text>
+</svg>
+<p>インラインSVGはDOMの一部として保持されるため、テキスト保持モードでも比較的再現しやすい要素です。</p>
+</body>
+</html>
