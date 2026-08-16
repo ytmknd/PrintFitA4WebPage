@@ -57,6 +57,16 @@ export async function renderTextPreserveMode(job: JobRecord, browser: Browser): 
 
   addLog(job.id, 'info', 'ページを読み込んでいます (テキスト保持モード)');
 
+  if (job.annotations.length > 0) {
+    addWarning(job.id, {
+      severity: 'warning',
+      code: 'annotations_unsupported_in_text_preserve',
+      message:
+        '蛍光ペン・アンダーライン・四角囲みのアノテーションはテキスト保持モードでは反映されません' +
+        '(見たまま優先モードでのみ利用できます)。',
+    });
+  }
+
   const prepared = await prepareRenderPage(browser, job.source, job.renderingSettings, 1, {
     maxPageHeightPx: config.maxPageHeightPx,
     autoScrollMaxSteps: MAX_AUTO_SCROLL_STEPS,

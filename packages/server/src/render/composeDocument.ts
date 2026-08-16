@@ -1,5 +1,5 @@
-import type { Margins, Orientation, PageSettings } from '@printfit/shared';
-import { getA4SizeMm } from '@printfit/shared';
+import type { Annotation, Margins, Orientation, PageSettings } from '@printfit/shared';
+import { DEFAULT_UNDERLINE_THICKNESS_MM, getA4SizeMm } from '@printfit/shared';
 
 /** ヘッダー/フッター帯として確保する高さ(mm)。本文と重ならないよう印刷可能領域から差し引く */
 export const HEADER_BAND_MM = 8;
@@ -83,6 +83,26 @@ export interface WrapperPageSpec {
   /** 本文領域に配置する内部HTML(既に印刷可能領域サイズへ収まるよう構成済みであること) */
   contentHtml: string;
   overflow?: boolean;
+  /** このページに重畳する蛍光ペン・アンダーライン・四角囲み(用紙全体を基準としたmm座標) */
+  annotations?: Annotation[];
+}
+
+/** #rrggbb + アルファ値 -> rgba() (印刷PDF出力の互換性のためmix-blend-modeではなくrgba直接指定を用いる) */
+function hexToRgba(hex: string, alpha: number): string {
+  const r = Number.parseInt(hex.slice(1, 3), 16);
+  const g = Number.parseInt(hex.slice(3, 5), 16);
+  const b = Number.parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/** アノテーション1件分の重畳要素HTMLを構築する */
+function buildAnnotationHtml(annotation: Annotation): string {
+  const style = `top:${annotation.yMm}mm;left:${annotation.xMm}mm;width:${annotation.widthMm}mm;height:${annotation.heightMm}mm;`;
+  if (annotation.type === 'box') {
+    return `<div class="pf-annotation pf-annotation-box" style="${style}border-color:${hexToRgba(annotation.color, 0.9)};"></div>`;
+  }
+  const alpha = annotation.type === 'underline' ? 0.45 : 0.35;
+  return `<div class="pf-annotation pf-annotation-${annotation.type}" style="${style}background-color:${hexToRgba(annotation.color, alpha)};"></div>`;
 }
 
 export interface WrapperBuildOptions {
@@ -145,6 +165,7 @@ export function buildA4WrapperHtml(options: WrapperBuildOptions): string {
           : '';
 
       const overflowClass = p.overflow ? ' pf-overflow' : '';
+      const annotationsHtml = (p.annotations ?? []).map(buildAnnotationHtml).join('\n');
 
       return `
         <section class="pf-page${overflowClass}" data-page-number="${pageNumber}">
@@ -152,6 +173,7 @@ export function buildA4WrapperHtml(options: WrapperBuildOptions): string {
           <div class="pf-content" style="top:${layout.contentTopMm}mm;left:${layout.contentLeftMm}mm;width:${layout.contentWidthMm}mm;height:${layout.contentHeightMm}mm;">
             ${p.contentHtml}
           </div>
+          ${annotationsHtml}
           ${footerHtml}
         </section>`;
     })
@@ -213,6 +235,9 @@ export function buildA4WrapperHtml(options: WrapperBuildOptions): string {
   .pf-footer-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
   .pf-pagenum { flex-shrink: 0; }
   .pf-overflow .pf-content { outline: 0.5mm solid #e53935; }
+  .pf-annotation { position: absolute; }
+  .pf-annotation-box { background: transparent; border-width: ${DEFAULT_UNDERLINE_THICKNESS_MM}mm; border-style: solid; border-radius: 0.5mm; }
+  .pf-annotation-underline { border-radius: 1mm; }
   ${options.extraHeadStyle ?? ''}
 </style>
 </head>

@@ -22,6 +22,8 @@ import {
   DEFAULT_COOKIE_CONSENT_WAIT_MS,
   DEFAULT_DEVICE_SCALE_FACTOR,
   MAX_DEVICE_SCALE_FACTOR,
+  MAX_ANNOTATIONS_PER_JOB,
+  MIN_ANNOTATION_SIZE_MM,
 } from './constants.js';
 
 export const OutputModeSchema = z.enum(['wysiwyg', 'text-preserve']);
@@ -156,6 +158,31 @@ export const HiddenElementRuleSchema = z.object({
 });
 export type HiddenElementRule = z.infer<typeof HiddenElementRuleSchema>;
 
+/**
+ * §5.4 編集: 蛍光ペン・アンダーライン・四角囲みのアノテーション (Annotation)
+ * 見たまま優先モードのみで有効(テキスト保持モードはChromiumのネイティブページネーションに
+ * 委ねており、固定のページ寸法/座標系を持たないため、アノテーションの重畳描画ができない)。
+ * 座標はページ左上を原点とするmm単位(用紙全体基準。印刷可能領域ではなく用紙そのもの)。
+ */
+export const AnnotationTypeSchema = z.enum(['highlight', 'underline', 'box']);
+export type AnnotationType = z.infer<typeof AnnotationTypeSchema>;
+
+export const AnnotationSchema = z.object({
+  id: z.string(),
+  pageNumber: z.number().int().min(1),
+  type: AnnotationTypeSchema,
+  xMm: z.number().min(0),
+  yMm: z.number().min(0),
+  widthMm: z.number().min(MIN_ANNOTATION_SIZE_MM).max(1000),
+  heightMm: z.number().min(MIN_ANNOTATION_SIZE_MM).max(1000),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#ffeb3b'),
+  createdAt: z.string(),
+});
+export type Annotation = z.infer<typeof AnnotationSchema>;
+
 /** §14 Warning */
 export const WarningSchema = z.object({
   id: z.string(),
@@ -205,6 +232,7 @@ export const UpdateSettingsRequestSchema = z.object({
   renderingSettings: RenderingSettingsSchema.partial().optional(),
   paginationRule: PaginationRuleSchema.partial().optional(),
   hiddenElements: z.array(HiddenElementRuleSchema).optional(),
+  annotations: z.array(AnnotationSchema).max(MAX_ANNOTATIONS_PER_JOB).optional(),
 });
 export type UpdateSettingsRequest = z.infer<typeof UpdateSettingsRequestSchema>;
 
@@ -248,6 +276,7 @@ export const PrintJobViewSchema = z.object({
   renderingSettings: RenderingSettingsSchema,
   paginationRule: PaginationRuleSchema,
   hiddenElements: z.array(HiddenElementRuleSchema),
+  annotations: z.array(AnnotationSchema),
   warnings: z.array(WarningSchema),
   logs: z.array(ProcessingLogSchema),
   pages: z.array(PageInfoSchema),

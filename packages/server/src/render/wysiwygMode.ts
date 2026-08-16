@@ -11,7 +11,7 @@ import { prepareRenderPage } from './navigate.js';
 import { extractBlockRects, extractLowResImageRects, type LowResImageRect } from './domExtract.js';
 import { computeSplitPositionsWithManualPrefix, findOversizedBlocks } from './pagination.js';
 import { detectBlankBands } from './blankBands.js';
-import { buildA4WrapperHtml, computeContentAreaLayout } from './composeDocument.js';
+import { buildA4WrapperHtml, computeContentAreaLayout, type WrapperPageSpec } from './composeDocument.js';
 import { exportWrapperToOutputs } from './exportOutputs.js';
 import { MAX_AUTO_SCROLL_STEPS } from '@printfit/shared';
 
@@ -192,7 +192,7 @@ export async function renderWysiwygMode(job: JobRecord, browser: Browser): Promi
   const actualImageWidth = meta.width ?? scaledWidthPx;
   const actualImageHeight = meta.height ?? Math.round(heightPx * deviceScaleFactor);
 
-  const pageSpecs: { contentHtml: string; overflow?: boolean }[] = [];
+  const pageSpecs: WrapperPageSpec[] = [];
   const lowResPageNumbers: number[] = [];
 
   for (const boundary of boundaries) {
@@ -215,6 +215,7 @@ export async function renderWysiwygMode(job: JobRecord, browser: Browser): Promi
 
     pageSpecs.push({
       contentHtml: `<img src="data:image/jpeg;base64,${buffer.toString('base64')}" alt="page-${boundary.pageNumber}" />`,
+      annotations: job.annotations.filter((a) => a.pageNumber === boundary.pageNumber),
     });
   }
 

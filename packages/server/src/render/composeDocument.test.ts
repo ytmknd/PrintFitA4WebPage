@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PageSettingsSchema, type PageSettings } from '@printfit/shared';
+import { AnnotationSchema, PageSettingsSchema, type Annotation, type PageSettings } from '@printfit/shared';
 import { buildA4WrapperHtml, computeContentAreaLayout } from './composeDocument.js';
 
 const MARGINS = { top: 10, right: 10, bottom: 10, left: 10 };
@@ -82,5 +82,55 @@ describe('フッター帯の確保とフッター描画の整合性', () => {
     const layout = computeContentAreaLayout('portrait', MARGINS, s);
     expect(layout.headerBandMm).toBeGreaterThan(0);
     expect(layout.contentTopMm).toBeGreaterThan(10);
+  });
+});
+
+describe('アノテーション(蛍光ペン・アンダーライン・四角囲み)の重畳描画', () => {
+  function annotation(overrides: Partial<Annotation> = {}): Annotation {
+    return AnnotationSchema.parse({
+      id: 'a1',
+      pageNumber: 1,
+      type: 'highlight',
+      xMm: 10,
+      yMm: 20,
+      widthMm: 30,
+      heightMm: 5,
+      color: '#ffeb3b',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      ...overrides,
+    });
+  }
+
+  it('rgba()で半透明の蛍光ペンを描画する(mix-blend-modeはPDF印刷での互換性のため使わない)', () => {
+    const html = buildA4WrapperHtml({
+      orientation: 'portrait',
+      margins: MARGINS,
+      pageSettings: settings(),
+      pages: [{ contentHtml: '<p>本文</p>', annotations: [annotation()] }],
+    });
+    expect(html).toContain('pf-annotation-highlight');
+    expect(html).toContain('rgba(255, 235, 59, 0.35)');
+    expect(html).not.toContain('mix-blend-mode');
+  });
+
+  it('四角囲みは塗りつぶさずボーダーのみで描画する', () => {
+    const html = buildA4WrapperHtml({
+      orientation: 'portrait',
+      margins: MARGINS,
+      pageSettings: settings(),
+      pages: [{ contentHtml: '<p>本文</p>', annotations: [annotation({ type: 'box' })] }],
+    });
+    expect(html).toContain('pf-annotation-box');
+    expect(html).toContain('border-color:rgba(255, 235, 59, 0.9)');
+  });
+
+  it('アノテーションが無いページには要素を出力しない(CSS定義自体は常に含まれる)', () => {
+    const html = buildA4WrapperHtml({
+      orientation: 'portrait',
+      margins: MARGINS,
+      pageSettings: settings(),
+      pages: [{ contentHtml: '<p>本文</p>' }],
+    });
+    expect(html).not.toContain('class="pf-annotation ');
   });
 });

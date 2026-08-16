@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { getA4SizeMm } from '@printfit/shared';
+import { getA4SizeMm, type AnnotationType } from '@printfit/shared';
 import { useJob } from '../../state/JobContext';
 import { pagePngUrl } from '../../api/client';
 import { PageThumbnail } from './PageThumbnail';
+import type { DraftAnnotationInput } from './AnnotationLayer';
 import styles from './CenterPreview.module.css';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -14,11 +15,21 @@ const STATUS_LABEL: Record<string, string> = {
   failed: '処理に失敗しました',
 };
 
+const ANNOTATION_TOOLS: { id: AnnotationType; label: string }[] = [
+  { id: 'highlight', label: '蛍光ペン' },
+  { id: 'underline', label: 'アンダーライン' },
+  { id: 'box', label: '四角で囲む' },
+];
+
+const ANNOTATION_COLORS = ['#ffeb3b', '#ff8a80', '#a5d6a7', '#82b1ff', '#ffb74d'];
+
 export function CenterPreview(): React.ReactElement {
-  const { job, phase, errorMessage, setManualSplit, resetManualSplits } = useJob();
+  const { job, phase, errorMessage, setManualSplit, resetManualSplits, addAnnotation, removeAnnotation } = useJob();
   const [viewMode, setViewMode] = useState<'single' | 'continuous'>('continuous');
   const [zoom, setZoom] = useState(0.6);
   const [currentPage, setCurrentPage] = useState(1);
+  const [annotationTool, setAnnotationTool] = useState<AnnotationType | null>(null);
+  const [annotationColor, setAnnotationColor] = useState(ANNOTATION_COLORS[0]!);
 
   if (!job) {
     return (
@@ -42,6 +53,14 @@ export function CenterPreview(): React.ReactElement {
   // テキスト保持モードの改ページはChromiumのネイティブ処理に委ねているため対象外(layoutが渡されない)。
   const canAdjustSplits = job.status === 'completed' && job.layout !== undefined && job.pages.length > 1;
   const hasManualSplits = job.paginationRule.manualSplitPositionsPx.length > 0;
+
+  // 蛍光ペン等のアノテーションもページの寸法情報(layout)を前提に配置するため、
+  // 分割位置ドラッグ調整と同様に見たまま優先モードでのみ有効にする。
+  const canAnnotate = job.status === 'completed' && job.layout !== undefined;
+
+  const handleCreateAnnotation = (pageNumber: number, input: DraftAnnotationInput): void => {
+    void addAnnotation({ pageNumber, ...input, color: annotationColor });
+  };
 
   return (
     <div className={styles.wrapper}>
@@ -80,6 +99,43 @@ export function CenterPreview(): React.ReactElement {
             >
               次へ
             </button>
+          </div>
+        )}
+
+        {canAnnotate && (
+          <div className={styles.toolbarGroup} role="group" aria-label="アノテーションツール">
+            <button
+              type="button"
+              className={annotationTool === null ? styles.toggleActive : styles.toggle}
+              onClick={() => setAnnotationTool(null)}
+              aria-pressed={annotationTool === null}
+            >
+              選択
+            </button>
+            {ANNOTATION_TOOLS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={annotationTool === t.id ? styles.toggleActive : styles.toggle}
+                onClick={() => setAnnotationTool(t.id)}
+                aria-pressed={annotationTool === t.id}
+              >
+                {t.label}
+              </button>
+            ))}
+            <span className={styles.colorSwatchGroup} role="group" aria-label="アノテーションの色">
+              {ANNOTATION_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={c === annotationColor ? styles.colorSwatchActive : styles.colorSwatch}
+                  style={{ backgroundColor: c }}
+                  onClick={() => setAnnotationColor(c)}
+                  aria-label={`色を${c}にする`}
+                  aria-pressed={c === annotationColor}
+                />
+              ))}
+            </span>
           </div>
         )}
 
@@ -133,6 +189,15 @@ export function CenterPreview(): React.ReactElement {
         </div>
       )}
 
+      {canAnnotate && annotationTool !== null && (
+        <div className={styles.splitHint}>
+          <span>
+            ページ上をドラッグすると{ANNOTATION_TOOLS.find((t) => t.id === annotationTool)?.label}
+            を描画できます。既存の描画は右上の「×」で削除できます。設定は再レンダリング後にプレビューへ反映されます。
+          </span>
+        </div>
+      )}
+
       <div className={viewMode === 'continuous' ? styles.pageList : styles.singlePageArea}>
         {pagesToShow.map((page) => (
           <PageThumbnail
@@ -151,6 +216,13 @@ export function CenterPreview(): React.ReactElement {
                 ? (newY1) => void setManualSplit(page.pageNumber - 1, newY1)
                 : undefined
             }
+            annotations={canAnnotate ? job.annotations.filter((a) => a.pageNumber === page.pageNumber) : []}
+            annotationTool={canAnnotate ? annotationTool : null}
+            annotationColor={annotationColor}
+            onCreateAnnotation={
+              canAnnotate ? (input) => handleCreateAnnotation(page.pageNumber, input) : undefined
+            }
+            onDeleteAnnotation={canAnnotate ? (id) => void removeAnnotation(id) : undefined}
           />
         ))}
         {job.status === 'completed' && job.pages.length === 0 && (

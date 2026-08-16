@@ -239,6 +239,69 @@
   outline-offset: 4px;
 }
 
+.colorSwatchGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.colorSwatch,
+.colorSwatchActive {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.colorSwatchActive {
+  border-color: var(--pf-color-text);
+  box-shadow: 0 0 0 1px #fff inset;
+}
+
+.annotationLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.annotationLayerActive {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.annotationExisting {
+  position: absolute;
+  border: 1px dashed rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+
+.annotationDelete {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 16px;
+  height: 16px;
+  line-height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  background: var(--pf-color-danger);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.annotationDraft {
+  position: absolute;
+  pointer-events: none;
+}
+
 .pageCaption {
   display: flex;
   gap: 8px;

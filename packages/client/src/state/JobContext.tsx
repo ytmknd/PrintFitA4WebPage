@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import type {
+  Annotation,
   CreateJobRequest,
   HiddenElementRule,
   PaginationRule,
@@ -11,6 +12,7 @@ import * as api from '../api/client';
 interface EditSnapshot {
   hiddenElements: HiddenElementRule[];
   paginationRule: PaginationRule;
+  annotations: Annotation[];
 }
 
 type Phase = 'idle' | 'submitting' | 'polling' | 'ready' | 'error';
@@ -41,7 +43,7 @@ const initialState: State = {
 };
 
 function snapshotOf(job: PrintJobView): EditSnapshot {
-  return { hiddenElements: job.hiddenElements, paginationRule: job.paginationRule };
+  return { hiddenElements: job.hiddenElements, paginationRule: job.paginationRule, annotations: job.annotations };
 }
 
 function reducer(state: State, action: Action): State {
@@ -87,6 +89,8 @@ interface JobContextValue extends State {
   triggerRerender: () => Promise<void>;
   toggleHideElement: (selector: string, label?: string) => Promise<void>;
   restoreHiddenElement: (id: string) => Promise<void>;
+  addAnnotation: (input: Omit<Annotation, 'id' | 'createdAt'>) => Promise<void>;
+  removeAnnotation: (id: string) => Promise<void>;
   setManualSplit: (pageIndex: number, newSourceY1: number) => Promise<void>;
   resetManualSplits: () => Promise<void>;
   undo: () => Promise<void>;
@@ -224,7 +228,10 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
         createdAt: new Date().toISOString(),
       };
       const hiddenElements = [...state.job.hiddenElements, newRule];
-      dispatch({ type: 'PUSH_HISTORY', snapshot: { hiddenElements, paginationRule: state.job.paginationRule } });
+      dispatch({
+        type: 'PUSH_HISTORY',
+        snapshot: { hiddenElements, paginationRule: state.job.paginationRule, annotations: state.job.annotations },
+      });
       await patchSettings({ hiddenElements });
     },
     [state.job, patchSettings],
@@ -234,8 +241,42 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
     async (id: string) => {
       if (!state.job) return;
       const hiddenElements = state.job.hiddenElements.filter((h) => h.id !== id);
-      dispatch({ type: 'PUSH_HISTORY', snapshot: { hiddenElements, paginationRule: state.job.paginationRule } });
+      dispatch({
+        type: 'PUSH_HISTORY',
+        snapshot: { hiddenElements, paginationRule: state.job.paginationRule, annotations: state.job.annotations },
+      });
       await patchSettings({ hiddenElements });
+    },
+    [state.job, patchSettings],
+  );
+
+  const addAnnotation = useCallback(
+    async (input: Omit<Annotation, 'id' | 'createdAt'>) => {
+      if (!state.job) return;
+      const newAnnotation: Annotation = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        createdAt: new Date().toISOString(),
+        ...input,
+      };
+      const annotations = [...state.job.annotations, newAnnotation];
+      dispatch({
+        type: 'PUSH_HISTORY',
+        snapshot: { hiddenElements: state.job.hiddenElements, paginationRule: state.job.paginationRule, annotations },
+      });
+      await patchSettings({ annotations });
+    },
+    [state.job, patchSettings],
+  );
+
+  const removeAnnotation = useCallback(
+    async (id: string) => {
+      if (!state.job) return;
+      const annotations = state.job.annotations.filter((a) => a.id !== id);
+      dispatch({
+        type: 'PUSH_HISTORY',
+        snapshot: { hiddenElements: state.job.hiddenElements, paginationRule: state.job.paginationRule, annotations },
+      });
+      await patchSettings({ annotations });
     },
     [state.job, patchSettings],
   );
@@ -259,7 +300,7 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
       };
       dispatch({
         type: 'PUSH_HISTORY',
-        snapshot: { hiddenElements: state.job.hiddenElements, paginationRule },
+        snapshot: { hiddenElements: state.job.hiddenElements, paginationRule, annotations: state.job.annotations },
       });
       await patchSettings({ paginationRule });
     },
@@ -272,7 +313,7 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
     const paginationRule = { ...state.job.paginationRule, manualSplitPositionsPx: [] };
     dispatch({
       type: 'PUSH_HISTORY',
-      snapshot: { hiddenElements: state.job.hiddenElements, paginationRule },
+      snapshot: { hiddenElements: state.job.hiddenElements, paginationRule, annotations: state.job.annotations },
     });
     await patchSettings({ paginationRule });
   }, [state.job, patchSettings]);
@@ -282,7 +323,11 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
       const snapshot = state.history[index];
       if (!snapshot) return;
       dispatch({ type: 'SET_HISTORY_INDEX', index });
-      await patchSettings({ hiddenElements: snapshot.hiddenElements, paginationRule: snapshot.paginationRule });
+      await patchSettings({
+        hiddenElements: snapshot.hiddenElements,
+        paginationRule: snapshot.paginationRule,
+        annotations: snapshot.annotations,
+      });
     },
     [state.history, patchSettings],
   );
@@ -306,8 +351,11 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
       excludedPageNumbers: [],
       manualSplitPositionsPx: [],
     };
-    dispatch({ type: 'PUSH_HISTORY', snapshot: { hiddenElements: [], paginationRule: emptyPagination } });
-    await patchSettings({ hiddenElements: [], paginationRule: emptyPagination });
+    dispatch({
+      type: 'PUSH_HISTORY',
+      snapshot: { hiddenElements: [], paginationRule: emptyPagination, annotations: [] },
+    });
+    await patchSettings({ hiddenElements: [], paginationRule: emptyPagination, annotations: [] });
   }, [state.job, patchSettings]);
 
   const removeJob = useCallback(async () => {
@@ -330,6 +378,8 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
       triggerRerender,
       toggleHideElement,
       restoreHiddenElement,
+      addAnnotation,
+      removeAnnotation,
       setManualSplit,
       resetManualSplits,
       undo,
@@ -348,6 +398,8 @@ export function JobProvider({ children }: { children: React.ReactNode }): React.
       triggerRerender,
       toggleHideElement,
       restoreHiddenElement,
+      addAnnotation,
+      removeAnnotation,
       setManualSplit,
       resetManualSplits,
       undo,

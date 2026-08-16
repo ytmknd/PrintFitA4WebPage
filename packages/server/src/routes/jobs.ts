@@ -161,6 +161,9 @@ jobsRouter.patch('/:id/settings', (req, res) => {
     if (patch.hiddenElements) {
       job.hiddenElements = patch.hiddenElements;
     }
+    if (patch.annotations) {
+      job.annotations = patch.annotations;
+    }
     job.updatedAt = new Date().toISOString();
 
     res.json({ job: toView(job) });

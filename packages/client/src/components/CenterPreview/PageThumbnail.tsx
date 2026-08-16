@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import type { LayoutInfo, Margins, PageInfo } from '@printfit/shared';
+import type { Annotation, AnnotationType, LayoutInfo, Margins, PageInfo } from '@printfit/shared';
 import { SplitHandle } from './SplitHandle';
+import { AnnotationLayer, type DraftAnnotationInput } from './AnnotationLayer';
 import styles from './CenterPreview.module.css';
 
 const BASE_WIDTH_PX = 480;
@@ -18,6 +19,12 @@ interface PageThumbnailProps {
   /** 最終ページの後ろには分割位置が存在しないためハンドルを表示しない */
   isLastPage: boolean;
   onSplitChange?: (newSourceY1: number) => void;
+  /** アノテーション機能(見たまま優先モードのみ)。空配列/nullでも安全に扱えるよう既定値を用意 */
+  annotations?: Annotation[];
+  annotationTool?: AnnotationType | null;
+  annotationColor?: string;
+  onCreateAnnotation?: (input: DraftAnnotationInput) => void;
+  onDeleteAnnotation?: (id: string) => void;
 }
 
 export function PageThumbnail({
@@ -31,6 +38,11 @@ export function PageThumbnail({
   layout,
   isLastPage,
   onSplitChange,
+  annotations = [],
+  annotationTool = null,
+  annotationColor = '#ffeb3b',
+  onCreateAnnotation,
+  onDeleteAnnotation,
 }: PageThumbnailProps): React.ReactElement {
   const [imgError, setImgError] = useState(false);
   const width = BASE_WIDTH_PX * zoom;
@@ -78,6 +90,18 @@ export function PageThumbnail({
             sourceY1={sourceY1}
             cardHeightPx={height}
             onCommit={onSplitChange}
+          />
+        )}
+        {onCreateAnnotation && onDeleteAnnotation && (
+          <AnnotationLayer
+            annotations={annotations}
+            pageNumber={page.pageNumber}
+            widthMm={widthMm}
+            heightMm={heightMm}
+            tool={annotationTool}
+            color={annotationColor}
+            onCreate={onCreateAnnotation}
+            onDelete={onDeleteAnnotation}
           />
         )}
       </div>

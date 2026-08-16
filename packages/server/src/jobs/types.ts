@@ -1,4 +1,5 @@
 import type {
+  Annotation,
   HiddenElementRule,
   JobStatus,
   LayoutInfo,
@@ -20,6 +21,7 @@ export interface JobRecord {
   renderingSettings: RenderingSettings;
   paginationRule: PaginationRule;
   hiddenElements: HiddenElementRule[];
+  annotations: Annotation[];
   warnings: Warning[];
   logs: ProcessingLog[];
   pages: PageInfo[];

@@ -61,3 +61,10 @@ export const MAX_COOKIE_CONSENT_WAIT_MS = 60_000;
 export const MAX_HTML_UPLOAD_BYTES = 20 * 1024 * 1024; // 20MB
 
 export const MAX_AUTO_SCROLL_STEPS = 100;
+
+/** 蛍光ペン・アンダーライン・四角囲みアノテーションの上限件数(ジョブ全体) */
+export const MAX_ANNOTATIONS_PER_JOB = 500;
+/** アノテーションの最小サイズ(mm)。誤クリックによる極小要素の生成を防ぐ */
+export const MIN_ANNOTATION_SIZE_MM = 2;
+/** アンダーラインの既定の太さ(mm) */
+export const DEFAULT_UNDERLINE_THICKNESS_MM = 3;
