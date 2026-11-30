@@ -41,13 +41,51 @@ export async function createIsolatedContext(
   renderingSettings: RenderingSettings,
   deviceScaleFactor: number,
 ): Promise<BrowserContext> {
-  return browser.newContext({
+  const context = await browser.newContext({
     viewport: { width: renderingSettings.viewportWidthPx, height: 1000 },
     javaScriptEnabled: renderingSettings.javascriptEnabled,
     deviceScaleFactor,
     ignoreHTTPSErrors: false,
     serviceWorkers: 'block',
   });
+  // 開発時(tsx/esbuild の keepNames)は page.evaluate に渡す関数内に __name(...) 呼び出しが
+  // 挿入されるが、ブラウザ側には定義が無いため ReferenceError になる。何もしない shim を用意する。
+  await context.addInitScript(
+    'if (typeof globalThis.__name !== "function") { globalThis.__name = function (fn) { return fn; }; }',
+  );
+  return context;
+}
+
+/** networkidle タイムアウト後、load を待つ猶予時間 */
+const LOAD_GRACE_MS = 5_000;
+
+/**
+ * networkidle 待ちがタイムアウトしても、ページ本体が読み込めていれば処理を続行してよいか判定する。
+ * 広告・トラッキングタグの多いサイトでは通信が途切れず networkidle に到達しないため、
+ * 本体(DOM)が読み込めている場合はタイムアウトをエラーにしない。
+ */
+async function canProceedAfterNetworkIdleTimeout(
+  page: Page,
+  source: SourceInput,
+  settings: RenderingSettings,
+  err: unknown,
+): Promise<boolean> {
+  if (settings.waitUntil !== 'networkidle') return false;
+  if (!String(err).includes('Timeout')) return false;
+  if (source.type === 'url' && page.url() === 'about:blank') return false;
+
+  const readyState = await page.evaluate(() => document.readyState).catch(() => null);
+  if (readyState !== 'interactive' && readyState !== 'complete') return false;
+
+  if (readyState === 'interactive') {
+    await page.waitForLoadState('load', { timeout: LOAD_GRACE_MS }).catch(() => undefined);
+  }
+  logger.warn('networkidle_timeout_proceeding', {
+    url: source.type === 'url' ? source.url : '(html)',
+    readyState,
+    timeoutMs: settings.timeoutMs,
+  });
+  return true;
 }
 
 async function navigateToSource(page: Page, source: SourceInput, settings: RenderingSettings): Promise<void> {
@@ -64,6 +102,9 @@ async function navigateToSource(page: Page, source: SourceInput, settings: Rende
       });
     }
   } catch (err) {
+    if (await canProceedAfterNetworkIdleTimeout(page, source, settings, err)) {
+      return;
+    }
     const message = String(err);
     const lower = message.toLowerCase();
     if (lower.includes('err_blocked_by_client') || lower.includes('blockedbyclient')) {
@@ -314,6 +355,10 @@ export async function prepareRenderPage(
   });
 
   await navigateToSource(page, source, settings);
+  // JavaScript無効時は addInitScript が実行されないため、読み込み後にも __name shim を入れる(文字列評価なので変換対象外)
+  await page
+    .evaluate('if (typeof globalThis.__name !== "function") { globalThis.__name = function (fn) { return fn; }; }')
+    .catch(() => undefined);
 
   if (settings.waitTimeMs > 0) {
     await page.waitForTimeout(settings.waitTimeMs);
